@@ -1,0 +1,30 @@
+#!/bin/bash
+set -e
+
+ARGS=""
+
+# Read configuration from snap config
+WEB_PORT=$(snapctl get web.listen-port)
+DS_URI=$(snapctl get data-source.uri)
+DS_USER=$(snapctl get data-source.user)
+DS_PASS=$(snapctl get data-source.password)
+
+# Apply port configuration if set
+if [ -n "$WEB_PORT" ]; then
+    ARGS="$ARGS --web.listen-address=:$WEB_PORT"
+fi
+
+# Apply data source configuration via environment variables
+if [ -n "$DS_URI" ]; then
+    export DATA_SOURCE_URI="$DS_URI"
+fi
+
+if [ -n "$DS_USER" ]; then
+    export DATA_SOURCE_USER="$DS_USER"
+fi
+
+if [ -n "$DS_PASS" ]; then
+    export DATA_SOURCE_PASS="$DS_PASS"
+fi
+
+exec "$SNAP/bin/postgres_exporter" $ARGS

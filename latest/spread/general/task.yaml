@@ -1,0 +1,18 @@
+summary: Install and verify postgres-exporter snap
+
+execute: |
+  snap install --dangerous postgres-exporter_*.snap
+
+  # Enable and start the service
+  snap start --enable postgres-exporter
+
+  # Wait for service to start
+  sleep 2
+
+  # Verify the service is running
+  snap services postgres-exporter | grep -q "active"
+
+  # Verify metrics endpoint is reachable (Go runtime metrics are always available)
+  curl -sf http://localhost:9187/metrics | grep -q "go_goroutines"
+
+  echo "✓ postgres-exporter snap is working correctly"

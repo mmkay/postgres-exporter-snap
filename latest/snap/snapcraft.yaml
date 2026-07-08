@@ -1,0 +1,71 @@
+name: postgres-exporter
+title: PostgreSQL Exporter
+version: '0.20.1'
+license: Apache-2.0
+website: https://github.com/prometheus-community/postgres_exporter
+source-code: https://github.com/canonical/postgres-exporter-snap
+issues: https://github.com/canonical/postgres-exporter-snap/issues
+summary: Prometheus PostgreSQL Exporter
+description: |
+  The PostgreSQL Exporter scrapes PostgreSQL server metrics and exports them
+  as Prometheus metrics.
+
+  Key features:
+  - Exports PostgreSQL server statistics as Prometheus metrics
+  - Supports PostgreSQL 13, 14, 15, 16, 17, and 18
+  - Configurable via DSN connection string
+
+  Default ports:
+  - Metrics endpoint: 9187
+
+  Configuration:
+  - snap set postgres-exporter web.listen-port=PORT
+  - snap set postgres-exporter data-source.uri=localhost:5432/postgres?sslmode=disable
+  - snap set postgres-exporter data-source.user=postgres
+  - snap set postgres-exporter data-source.password=password
+
+contact: snapstore@canonical.com
+base: core24
+platforms:
+  amd64:
+  arm64:
+confinement: strict
+
+apps:
+  postgres-exporter:
+    daemon: simple
+    command: command-wrapper
+    install-mode: disable
+    restart-condition: on-failure
+    plugs:
+      - network
+      - network-bind
+
+parts:
+  wrapper:
+    plugin: dump
+    source: ./snap
+    source-type: local
+    override-build: |
+      mkdir -p $CRAFT_PART_INSTALL/meta/hooks
+      cp local/command-wrapper $CRAFT_PART_INSTALL/
+      chmod +x $CRAFT_PART_INSTALL/command-wrapper
+      cp hooks/configure $CRAFT_PART_INSTALL/meta/hooks/configure
+      chmod +x $CRAFT_PART_INSTALL/meta/hooks/configure
+      cp hooks/default-configure $CRAFT_PART_INSTALL/meta/hooks/default-configure
+      chmod +x $CRAFT_PART_INSTALL/meta/hooks/default-configure
+
+  postgres-exporter:
+    plugin: go
+    source: https://github.com/prometheus-community/postgres_exporter.git
+    source-type: git
+    source-tag: v0.20.1
+    source-depth: 1
+    build-snaps:
+      - go/1.25/stable
+    build-environment:
+      - CGO_ENABLED: "0"
+      - GOOS: linux
+    override-build: |
+      craftctl default
+      strip -s $CRAFT_PART_INSTALL/bin/*

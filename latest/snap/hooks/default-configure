@@ -1,0 +1,7 @@
+#!/bin/bash
+set -e
+
+# Set default configuration values on first install
+snapctl set web.listen-port=9187
+snapctl set data-source.uri=localhost:5432/postgres?sslmode=disable
+snapctl set data-source.user=postgres
